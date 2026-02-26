@@ -1,22 +1,52 @@
-<h2>Product List</h2>
+<div class="products-container">
+  <div class="header">
+    <h2>Product List</h2>
+    <button (click)="openAddForm()" class="btn-add">+ Add Product</button>
+  </div>
 
-<table border="1" cellpadding="8">
-  <thead>
-    <tr>
-      <th>ID</th>
-      <th>Name</th>
-      <th>Price</th>
-      <th>Description</th>
+  @if (error()) {
+    <div class="error-alert">{{ error() }}</div>
+  }
 
-    </tr>
-  </thead>
+  @if (isLoading()) {
+    <div class="loading">Loading products...</div>
+  } @else if (products().length === 0) {
+    <div class="empty-state">
+      <p>No products available. <a href="javascript:void(0)" (click)="openAddForm()">Add one now!</a></p>
+    </div>
+  } @else {
+    <table border="1" cellpadding="8">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Price</th>
+          <th>Description</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (product of products(); track product.id) {
+          <tr>
+            <td>{{ product.id }}</td>
+            <td>{{ product.name }}</td>
+            <td>${{ product.price }}</td>
+            <td>{{ product.description }}</td>
+            <td class="actions">
+              <button (click)="editProduct(product)" class="btn-edit">Edit</button>
+              <button (click)="deleteProduct(product.id)" class="btn-delete">Delete</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
 
-  <tbody>
-    <tr *ngFor="let p of products">
-      <td>{{ p.id }}</td>
-      <td>{{ p.name }}</td>
-      <td>{{ p.price }}</td>
-        <td>{{ p.description }}</td>
-    </tr>
-  </tbody>
-</table>
+  @if (showForm()) {
+    <app-product-form
+      [product]="editingProduct()"
+      (close)="closeForm()"
+      (productSaved)="onProductSaved($event)"
+    ></app-product-form>
+  }
+</div>
